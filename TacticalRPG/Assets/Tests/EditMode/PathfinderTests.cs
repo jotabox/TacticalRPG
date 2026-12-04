@@ -38,7 +38,7 @@ namespace TacticalRPG.Tests
         {
             BattleMap map = MapFrom("PPPPP", "PPPPP", "PPPPP", "PPPPP", "PPPPP");
 
-            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(2, 2), 2);
+            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(2, 2), 2).Costs;
 
             Assert.AreEqual(13, reachable.Count);
             Assert.AreEqual(0, reachable[new Vector2Int(2, 2)]);
@@ -50,7 +50,7 @@ namespace TacticalRPG.Tests
         {
             BattleMap map = MapFrom("PFP");
 
-            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(0, 0), 2);
+            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(0, 0), 2).Costs;
 
             Assert.AreEqual(2, reachable[new Vector2Int(1, 0)]);
             Assert.IsFalse(reachable.ContainsKey(new Vector2Int(2, 0)));
@@ -61,7 +61,7 @@ namespace TacticalRPG.Tests
         {
             BattleMap map = MapFrom("PWP");
 
-            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(0, 0), 10);
+            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(0, 0), 10).Costs;
 
             Assert.AreEqual(1, reachable.Count);
         }
@@ -72,7 +72,7 @@ namespace TacticalRPG.Tests
             // Direto pelo meio: 2+2+2+1 = 7. Contornando por baixo: 6.
             BattleMap map = MapFrom("PFFFP", "PPPPP");
 
-            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(0, 1), 10);
+            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(0, 1), 10).Costs;
 
             Assert.AreEqual(6, reachable[new Vector2Int(4, 1)]);
         }
@@ -82,7 +82,7 @@ namespace TacticalRPG.Tests
         {
             BattleMap map = MapFrom("PPP");
 
-            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(1, 0), 0);
+            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(1, 0), 0).Costs;
 
             Assert.AreEqual(1, reachable.Count);
             Assert.AreEqual(0, reachable[new Vector2Int(1, 0)]);
@@ -96,6 +96,62 @@ namespace TacticalRPG.Tests
             Assert.Throws<ArgumentOutOfRangeException>(
                 () => Pathfinder.GetReachableCells(map, new Vector2Int(-1, 0), 3));
         }
+
+
+        [Test]
+        public void PathToANeighbor_IsASingleStep()
+        {
+            BattleMap map = MapFrom("PPP");
+            var area = Pathfinder.GetReachableCells(map, new Vector2Int(0, 0), 5);
+
+            CollectionAssert.AreEqual(
+                new[] { new Vector2Int(1, 0) },
+                area.GetPathTo(new Vector2Int(1, 0)));
+        }
+
+        [Test]
+        public void Path_ListsEveryCellFromFirstStepToDestination()
+        {
+            BattleMap map = MapFrom("PPPP");
+            var area = Pathfinder.GetReachableCells(map, new Vector2Int(0, 0), 5);
+
+            CollectionAssert.AreEqual(
+                new[] { new Vector2Int(1, 0), new Vector2Int(2, 0), new Vector2Int(3, 0) },
+                area.GetPathTo(new Vector2Int(3, 0)));
+        }
+
+        [Test]
+        public void Path_FollowsTheCheapestRoute()
+        {
+            BattleMap map = MapFrom("PFFFP", "PPPPP");
+            var area = Pathfinder.GetReachableCells(map, new Vector2Int(0, 1), 10);
+
+            CollectionAssert.AreEqual(
+                new[]
+                {
+            new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(2, 0),
+            new Vector2Int(3, 0), new Vector2Int(4, 0), new Vector2Int(4, 1)
+                },
+                area.GetPathTo(new Vector2Int(4, 1)));
+        }
+
+        [Test]
+        public void PathToTheStartCell_IsEmpty()
+        {
+            BattleMap map = MapFrom("PPP");
+            var area = Pathfinder.GetReachableCells(map, new Vector2Int(1, 0), 3);
+
+            Assert.AreEqual(0, area.GetPathTo(new Vector2Int(1, 0)).Count);
+        }
+
+        [Test]
+        public void PathToAnUnreachableCell_Throws()
+        {
+            BattleMap map = MapFrom("PWP");
+            var area = Pathfinder.GetReachableCells(map, new Vector2Int(0, 0), 10);
+
+            Assert.Throws<ArgumentException>(() => area.GetPathTo(new Vector2Int(2, 0)));
+        }   
 
     }
 }

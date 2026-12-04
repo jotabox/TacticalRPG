@@ -4,6 +4,7 @@ using TacticalRPG.Map;
 using TacticalRPG.View;
 using TTacticalRPG.Map;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 
 namespace TacticalRPG.Battle
@@ -16,11 +17,14 @@ namespace TacticalRPG.Battle
         [SerializeField] private Transform unit;
         [SerializeField] private Vector2Int unitStartCell;
         [SerializeField] private int unitMovement = 4;
+        [SerializeField] private float secondsPerCell = 0.12f;
 
         private BattleMap _map;
         private Camera _camera;
         private Vector2Int _unitCell;
-        private Dictionary<Vector2Int, int> _reachable; // null = nada selecionado
+        //private Dictionary<Vector2Int, int> _reachable; // null = nada selecionado
+        private ReachableArea _reachable;
+        private bool _isMoving;
 
         private void Start()
         {
@@ -38,6 +42,12 @@ namespace TacticalRPG.Battle
 
         private void Update()
         {
+
+            if (_isMoving)
+            {
+                return;
+            }
+
             Mouse mouse = Mouse.current;
             if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
             {
@@ -55,7 +65,7 @@ namespace TacticalRPG.Battle
             {
                 Select();
             }
-            else if (_reachable != null && _reachable.ContainsKey(clicked))
+            else if (_reachable != null && _reachable.Contains(clicked))
             {
                 MoveUnitTo(clicked);
             }
@@ -68,14 +78,14 @@ namespace TacticalRPG.Battle
         private void Select()
         {
             _reachable = Pathfinder.GetReachableCells(_map, _unitCell, unitMovement);
-            mapView.ShowReachable(_reachable.Keys);
+            mapView.ShowReachable(_reachable.Costs.Keys);
         }
 
-        private void MoveUnitTo(Vector2Int cell)
+        private void MoveUnitTo(Vector2Int destination)
         {
-            _unitCell = cell;
-            unit.position = mapView.CellToWorldCenter(cell);
+            List<Vector2Int> path = _reachable.GetPathTo(destination);
             Deselect();
+            StartCoroutine(WalkAlong(path));
         }
 
         private void Deselect()
@@ -84,5 +94,26 @@ namespace TacticalRPG.Battle
             mapView.ClearHighlight();
         }
 
+        private IEnumerator WalkAlong(List<Vector2Int> path)
+        {
+            _isMoving = true;
+            foreach (Vector2Int cell in path)
+            {
+                Vector3 from = unit.position;
+                Vector3 to = mapView.CellToWorldCenter(cell);
+
+                for(float t = 0f; t < 1f; t += Time.deltaTime/ secondsPerCell)
+                {
+                    unit.position = Vector3.Lerp(from, to, t);
+                    yield return null;
+                }
+
+                unit.position = to;
+                _unitCell = cell;
+            }
+
+            _isMoving = false;
+        }
+       
     }
 }
