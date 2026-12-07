@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e37663b2d0d079545b425310602e1a29, type: 3}
+  m_Name: Terrain_Forest
+  m_EditorClassIdentifier: TacticalRPG::TacticalRPG.Map.TerrainType
+  displayName: Floresta
+  tile: {fileID: 11400000, guid: ce04359b46931714a9cd97cc1fcb69bc, type: 2}
+  defenseBonusPercent: 15
+  movementCosts:
+  - movementType: 0
+    cost: 2
+  - movementType: 1
+    cost: 1
