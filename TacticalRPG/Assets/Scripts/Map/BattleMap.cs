@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
+using System;
 
 namespace TacticalRPG.Map
 {
@@ -11,7 +12,7 @@ namespace TacticalRPG.Map
         public int Width { get; }
         public int Height { get; }
 
-        public BattleMap(TerrainKind[,] terrains)
+        public BattleMap(TerrainType[,] terrains)
         {
             Width = terrains.GetLength(0);
             Height = terrains.GetLength(1);
@@ -21,6 +22,11 @@ namespace TacticalRPG.Map
             {
                 for(int y = 0; y < Height; y++)
                 {
+                    if (terrains[x, y] == null)
+                    {
+                        throw new ArgumentException($"A célula ({x},{y}) não tem terreno.", nameof(terrains));
+                    }
+
                     _cells[x, y] = new Cell(new Vector2Int(x, y), terrains[x, y]);
                 }
             }

@@ -153,6 +153,8 @@ MonoBehaviour:
   unit: {fileID: 1102792789}
   unitStartCell: {x: 10, y: 5}
   unitMovement: 4
+  secondsPerCell: 0.12
+  unitMovementType: 0
 --- !u!4 &562746975
 Transform:
   m_ObjectHideFlags: 0
@@ -4746,9 +4748,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TacticalRPG.View.MapLoader
   terrainTilemap: {fileID: 1462247634}
-  plainsTile: {fileID: 11400000, guid: 77958ecdb58160043ba11163cd27e667, type: 2}
-  forestTile: {fileID: 11400000, guid: ce04359b46931714a9cd97cc1fcb69bc, type: 2}
-  waterTile: {fileID: 11400000, guid: 0fa83f0b5e48c3546a268f4b686c469c, type: 2}
+  terrainTypes:
+  - {fileID: 11400000, guid: bbbaa5743c153a74d8e02154519c378d, type: 2}
+  - {fileID: 11400000, guid: 29cc9b34cb534054abb9e4077f319cc5, type: 2}
+  - {fileID: 11400000, guid: 00fa9917e789e534c8b87d12760c3ddf, type: 2}
 --- !u!4 &1577434413
 Transform:
   m_ObjectHideFlags: 0

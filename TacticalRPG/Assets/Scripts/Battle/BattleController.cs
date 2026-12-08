@@ -18,11 +18,11 @@ namespace TacticalRPG.Battle
         [SerializeField] private Vector2Int unitStartCell;
         [SerializeField] private int unitMovement = 4;
         [SerializeField] private float secondsPerCell = 0.12f;
+        [SerializeField] private MovementType unitMovementType = MovementType.Walking;
 
         private BattleMap _map;
         private Camera _camera;
         private Vector2Int _unitCell;
-        //private Dictionary<Vector2Int, int> _reachable; // null = nada selecionado
         private ReachableArea _reachable;
         private bool _isMoving;
 
@@ -32,9 +32,9 @@ namespace TacticalRPG.Battle
             _camera = Camera.main;
             _unitCell = unitStartCell;
 
-            if (TerrainCosts.GetWalkingCost(_map.GetCell(_unitCell).BaseTerrain) == null)
+            if(_map.GetCell(_unitCell).GetMovemetCost(unitMovementType) == null)
             {
-                Debug.LogError($"A unidade começa em {_unitCell}, que é um terreno bloqueado.");
+                Debug.LogError($"A unidade começa em {_unitCell}, que é um terreno bloqueado para ela.");
             }
 
             unit.position = mapView.CellToWorldCenter(_unitCell);
@@ -77,7 +77,7 @@ namespace TacticalRPG.Battle
 
         private void Select()
         {
-            _reachable = Pathfinder.GetReachableCells(_map, _unitCell, unitMovement);
+            _reachable = Pathfinder.GetReachableCells(_map, _unitCell, unitMovement, unitMovementType);
             mapView.ShowReachable(_reachable.Costs.Keys);
         }
 

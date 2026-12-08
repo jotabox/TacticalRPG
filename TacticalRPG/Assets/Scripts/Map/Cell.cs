@@ -5,12 +5,17 @@ namespace TacticalRPG.Map
     public class Cell 
     {
         public Vector2Int Position { get; }
-        public TerrainKind BaseTerrain { get; }
+        public TerrainType BaseTerrain { get; }
 
-        public Cell (Vector2Int position , TerrainKind baseTerrain)
+        public Cell (Vector2Int position , TerrainType baseTerrain)
         {
             Position = position;
             BaseTerrain = baseTerrain;
+        }
+
+        public int? GetMovemetCost(MovementType movementType)
+        {
+            return BaseTerrain.GetMovementCost(movementType);
         }
         
     }

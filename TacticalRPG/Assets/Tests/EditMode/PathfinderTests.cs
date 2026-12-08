@@ -11,9 +11,14 @@ namespace TacticalRPG.Tests
         // A primeira  linha  é o topo do mapa (maior Y)
         private static BattleMap MapFrom(params string[] rows)
         {
+
+            TerrainType plains = TestTerrains.Plains();
+            TerrainType forest = TestTerrains.Forest();
+            TerrainType water = TestTerrains.Water();
+
             int height = rows.Length;
             int width = rows[0].Length;
-            var terrains = new TerrainKind[width, height];
+            var terrains = new TerrainType[width, height];
 
             for (int row = 0; row < height; row++)
             {
@@ -22,9 +27,9 @@ namespace TacticalRPG.Tests
                 {
                     terrains[x, y] = rows[row][x] switch
                     {
-                        'P' => TerrainKind.Plains,
-                        'F' => TerrainKind.Forest,
-                        'W' => TerrainKind.Water,
+                        'P' => plains,
+                        'F' => forest,
+                        'W' => water,
                         _ => throw new ArgumentException($"Letra Inválida: {rows[row][x]}")
                     };
                 }
@@ -33,12 +38,17 @@ namespace TacticalRPG.Tests
             return new BattleMap(terrains);
         }
 
+        private static ReachableArea Walk(BattleMap map, Vector2Int start, int movement)
+        {
+            return Pathfinder.GetReachableCells(map, start, movement, MovementType.Walking);
+        }
+
         [Test]
         public void OpenPlains_ReachesEveryCellWithinMovement()
         {
             BattleMap map = MapFrom("PPPPP", "PPPPP", "PPPPP", "PPPPP", "PPPPP");
 
-            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(2, 2), 2).Costs;
+            var reachable = Walk(map, new Vector2Int(2, 2), 2).Costs;
 
             Assert.AreEqual(13, reachable.Count);
             Assert.AreEqual(0, reachable[new Vector2Int(2, 2)]);
@@ -50,7 +60,7 @@ namespace TacticalRPG.Tests
         {
             BattleMap map = MapFrom("PFP");
 
-            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(0, 0), 2).Costs;
+            var reachable = Walk(map, new Vector2Int(0, 0), 2).Costs;
 
             Assert.AreEqual(2, reachable[new Vector2Int(1, 0)]);
             Assert.IsFalse(reachable.ContainsKey(new Vector2Int(2, 0)));
@@ -61,7 +71,7 @@ namespace TacticalRPG.Tests
         {
             BattleMap map = MapFrom("PWP");
 
-            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(0, 0), 10).Costs;
+            var reachable = Walk(map, new Vector2Int(0, 0), 10).Costs;
 
             Assert.AreEqual(1, reachable.Count);
         }
@@ -72,7 +82,7 @@ namespace TacticalRPG.Tests
             // Direto pelo meio: 2+2+2+1 = 7. Contornando por baixo: 6.
             BattleMap map = MapFrom("PFFFP", "PPPPP");
 
-            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(0, 1), 10).Costs;
+            var reachable = Walk(map, new Vector2Int(0, 1), 10).Costs;
 
             Assert.AreEqual(6, reachable[new Vector2Int(4, 1)]);
         }
@@ -82,7 +92,7 @@ namespace TacticalRPG.Tests
         {
             BattleMap map = MapFrom("PPP");
 
-            var reachable = Pathfinder.GetReachableCells(map, new Vector2Int(1, 0), 0).Costs;
+            var reachable = Walk(map, new Vector2Int(1, 0), 0).Costs;
 
             Assert.AreEqual(1, reachable.Count);
             Assert.AreEqual(0, reachable[new Vector2Int(1, 0)]);
@@ -94,7 +104,7 @@ namespace TacticalRPG.Tests
             BattleMap map = MapFrom("PPP");
 
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => Pathfinder.GetReachableCells(map, new Vector2Int(-1, 0), 3));
+                () => Walk(map, new Vector2Int(-1, 0), 3));
         }
 
 
@@ -102,7 +112,7 @@ namespace TacticalRPG.Tests
         public void PathToANeighbor_IsASingleStep()
         {
             BattleMap map = MapFrom("PPP");
-            var area = Pathfinder.GetReachableCells(map, new Vector2Int(0, 0), 5);
+            var area = Walk(map, new Vector2Int(0, 0), 5);
 
             CollectionAssert.AreEqual(
                 new[] { new Vector2Int(1, 0) },
@@ -113,7 +123,7 @@ namespace TacticalRPG.Tests
         public void Path_ListsEveryCellFromFirstStepToDestination()
         {
             BattleMap map = MapFrom("PPPP");
-            var area = Pathfinder.GetReachableCells(map, new Vector2Int(0, 0), 5);
+            var area = Walk(map, new Vector2Int(0, 0), 5);
 
             CollectionAssert.AreEqual(
                 new[] { new Vector2Int(1, 0), new Vector2Int(2, 0), new Vector2Int(3, 0) },
@@ -124,7 +134,7 @@ namespace TacticalRPG.Tests
         public void Path_FollowsTheCheapestRoute()
         {
             BattleMap map = MapFrom("PFFFP", "PPPPP");
-            var area = Pathfinder.GetReachableCells(map, new Vector2Int(0, 1), 10);
+            var area = Walk(map, new Vector2Int(0, 1), 10);
 
             CollectionAssert.AreEqual(
                 new[]
@@ -139,7 +149,7 @@ namespace TacticalRPG.Tests
         public void PathToTheStartCell_IsEmpty()
         {
             BattleMap map = MapFrom("PPP");
-            var area = Pathfinder.GetReachableCells(map, new Vector2Int(1, 0), 3);
+            var area = Walk(map, new Vector2Int(1, 0), 3);
 
             Assert.AreEqual(0, area.GetPathTo(new Vector2Int(1, 0)).Count);
         }
@@ -148,10 +158,34 @@ namespace TacticalRPG.Tests
         public void PathToAnUnreachableCell_Throws()
         {
             BattleMap map = MapFrom("PWP");
-            var area = Pathfinder.GetReachableCells(map, new Vector2Int(0, 0), 10);
+            var area = Walk(map, new Vector2Int(0, 0), 10);
 
             Assert.Throws<ArgumentException>(() => area.GetPathTo(new Vector2Int(2, 0)));
-        }   
+        }
+
+        [Test]
+        public void Flying_CrossesWaterThatBlocksWalking()
+        {
+            BattleMap map = MapFrom("PWP");
+            var origin = new Vector2Int(0, 0);
+
+            var flying = Pathfinder.GetReachableCells(map, origin, 2, MovementType.Flying).Costs;
+            var walking = Pathfinder.GetReachableCells(map, origin, 2, MovementType.Walking).Costs;
+
+            Assert.AreEqual(2, flying[new Vector2Int(2, 0)]);
+            Assert.IsFalse(walking.ContainsKey(new Vector2Int(2, 0)));
+        }
+
+        [Test]
+        public void Flying_PaysOnePerCellEvenInForest()
+        {
+            BattleMap map = MapFrom("PFP");
+
+            var reachable = Pathfinder.GetReachableCells(
+                map, new Vector2Int(0, 0), 2, MovementType.Flying).Costs;
+
+            Assert.AreEqual(2, reachable[new Vector2Int(2, 0)]);
+        }
 
     }
 }

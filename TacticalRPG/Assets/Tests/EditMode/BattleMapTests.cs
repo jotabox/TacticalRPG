@@ -1,6 +1,7 @@
 using UnityEngine;
 using NUnit.Framework;
 using TacticalRPG.Map;
+using System;
 
 
 namespace TacticalRPG.Tests
@@ -9,7 +10,26 @@ namespace TacticalRPG.Tests
     {
         private static BattleMap CreateMap(int width, int height)
         {
-            return new BattleMap(new TerrainKind[width, height]);
+            TerrainType plains = TestTerrains.Plains();
+            var terrains = new TerrainType[width, height];
+
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    terrains[x, y] = plains;
+                }
+            }
+
+            return new BattleMap(terrains);
+        }
+
+        [Test]
+        public void Constructor_WithAnEmptyCell_Throws()
+        {
+            var terrains = new TerrainType[2, 2];
+
+            Assert.Throws<ArgumentException>(() => new BattleMap(terrains));
         }
 
         [Test]
