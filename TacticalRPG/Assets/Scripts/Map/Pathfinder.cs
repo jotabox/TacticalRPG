@@ -25,7 +25,7 @@ namespace TTacticalRPG.Map
 
                 foreach(Vector2Int neighbor in map.GetNeighbors(current))
                 {
-                    int? stepCost = map.GetCell(neighbor).GetMovemetCost(movementType);
+                    int? stepCost = map.GetCell(neighbor).GetMovementCost(movementType);
                     if(stepCost == null)
                     {
                         continue;

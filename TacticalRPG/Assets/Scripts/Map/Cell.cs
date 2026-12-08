@@ -13,7 +13,7 @@ namespace TacticalRPG.Map
             BaseTerrain = baseTerrain;
         }
 
-        public int? GetMovemetCost(MovementType movementType)
+        public int? GetMovementCost(MovementType movementType)
         {
             return BaseTerrain.GetMovementCost(movementType);
         }
